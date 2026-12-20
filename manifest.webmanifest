@@ -1,0 +1,14 @@
+{
+  "name": "TrackIT PWA",
+  "short_name": "TrackIT",
+  "description": "Soporte técnico multisucursal: incidencias, inventario con QR y mantenimiento preventivo",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1B365D",
+  "lang": "es-MX",
+  "icons": [
+    { "src": "./assets/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

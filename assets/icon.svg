@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="TrackIT">
+  <rect width="512" height="512" rx="96" fill="#1B365D"/>
+  <g fill="none" stroke="#ffffff" stroke-width="28">
+    <rect x="96" y="96" width="120" height="120" rx="12"/>
+    <rect x="296" y="96" width="120" height="120" rx="12"/>
+    <rect x="96" y="296" width="120" height="120" rx="12"/>
+  </g>
+  <g fill="#ffffff">
+    <rect x="132" y="132" width="48" height="48" rx="6"/>
+    <rect x="332" y="132" width="48" height="48" rx="6"/>
+    <rect x="132" y="332" width="48" height="48" rx="6"/>
+    <rect x="296" y="296" width="48" height="48" rx="6"/>
+    <rect x="368" y="296" width="48" height="48" rx="6"/>
+    <rect x="296" y="368" width="48" height="48" rx="6"/>
+    <rect x="368" y="368" width="48" height="48" rx="6"/>
+  </g>
+</svg>

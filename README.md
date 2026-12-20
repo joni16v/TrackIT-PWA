@@ -1,24 +1,34 @@
-# TrackIT PWA — Prototipo Funcional (Ingeniería de Software · ULA)
+# TrackIT PWA — Prototipo funcional (Ingeniería de Software · ULA)
 
 **Autor:** Jonathan Patiño Tamayo  
-**Asignatura:** Ingeniería de Software — Actividad Integradora Final  
+**Asignatura:** Ingeniería de Software (INGE00031) — Actividad integradora final  
 **Docente:** Julio César Cosgalla Escalante  
 
 ## Descripción
-**TrackIT** es una Aplicación Web Progresiva (PWA) con arquitectura **offline-first**, trazabilidad de hardware mediante **códigos QR**, gestión de incidencias con **motor de SLA**, mantenimiento preventivo con alertas a 48 h, **analítica predictiva de fallas recurrentes** y **bitácora de auditoría inmutable**.
+**TrackIT** es una aplicación web progresiva (PWA) con enfoque **offline-first** para soporte técnico multisucursal: incidencias con **motor de SLA**, inventario con **códigos QR**, mantenimiento preventivo con alerta a 48 h, **análisis de fallas recurrentes** y **bitácora de auditoría** de solo inserción.
 
-## Estructura del Repositorio
-- `index.html`, `manifest.webmanifest`, `sw.js`: App Shell PWA instalable y Service Worker (Cache-First + Background Sync).
-- `css/styles.css`: Diseño responsivo *mobile-first* y tablero gerencial.
-- `js/core.js`: Lógica de negocio pura (RBAC, SLA, RN-01, RN-02, analítica predictiva, SHA-256, idempotencia y resolución de conflictos).
-- `js/db.js`: Persistencia local real en **IndexedDB** (con respaldo automático en `localStorage`).
-- `js/app.js`: Controlador UI, firma táctil HTML5 Canvas, generador de etiquetas QR en SVG y exportación CSV.
-- `database/trackit_postgresql.sql`: Esquema físico completo en PostgreSQL 16 (3FN), incluyendo `BITACORA_AUDITORIA` inmutable, llaves de idempotencia, control de versión y política de retención de evidencias.
-- `tests/trackit.test.mjs`: Suite automatizada de pruebas unitarias e integración (`CP-01` a `CP-16`).
-- `tests/load_test_k6.js`: Escenario reproducible de pruebas de carga (250 usuarios virtuales, umbral `p95 < 2 s`).
+## Estructura del repositorio
+- `index.html`, `manifest.webmanifest`, `sw.js`: PWA instalable y Service Worker (Cache-First y Background Sync).
+- `css/styles.css`: diseño adaptable (móvil primero) y tablero.
+- `js/core.js`: lógica de negocio (RBAC, SLA, RN-01, RN-02, fallas recurrentes, SHA-256, idempotencia, conflictos y KPIs).
+- `js/db.js`: persistencia en **IndexedDB** (con respaldo en `localStorage`) y datos de ejemplo.
+- `js/app.js`: interfaz, firma táctil (canvas), etiquetas QR en SVG y exportación CSV.
+- `assets/icon.svg`: ícono de la aplicación.
+- `database/trackit_postgresql.sql`: esquema físico para PostgreSQL 16 (3FN) con `BITACORA_AUDITORIA` de solo inserción.
+- `tests/trackit.test.mjs`: pruebas automáticas (Node.js).
+- `tests/load_test_k6.js`: escenario de carga en k6.
 
-## Ejecución Rápida
-1. **Abrir localmente:** Abre `index.html` en Chrome, Edge o Firefox (o sirve la carpeta con `npx serve .` / Live Server para activar el Service Worker).
-2. **Publicar en GitHub Pages:** Sube el contenido de `trackit-pwa/` a un repositorio público de GitHub y activa **Settings → Pages → Branch: main / root**. La PWA quedará accesible vía HTTPS con Service Worker activo.
-3. **Ejecutar pruebas unitarias:** `node --test tests/trackit.test.mjs`
-4. **Ejecutar prueba de carga reproducible:** `k6 run -e BASE_URL=http://localhost:3000 tests/load_test_k6.js`
+## Ejecución rápida
+1. **Abrir:** abre `index.html` en Chrome, Edge o Firefox. Para activar el Service Worker sirve la carpeta con `npx serve .` o con Live Server.
+2. **GitHub Pages (opcional):** en **Settings → Pages**, elige la rama `main` y la carpeta `/ (root)`.
+3. **Pruebas automáticas:** `node --test tests/trackit.test.mjs`
+4. **Prueba de carga:** `k6 run -e BASE_URL=http://localhost:3000 tests/load_test_k6.js` (requiere una API en `BASE_URL`).
+
+## Estado de las pruebas
+| Casos | Cómo se verifican | Estado |
+|---|---|---|
+| CP-01, 03, 04, 07, 08, 09, 14, 15 y 16 | Automáticos con `node --test` (más la prueba de integración INT-01) | Aprobados (10 de 10) |
+| CP-02, 05, 06 y 13 | Manuales, en el navegador (demostración) | Por verificar en la demostración |
+| CP-10 | Requiere ejecutar el script en PostgreSQL | Pendiente |
+| CP-11 | `load_test_k6.js` necesita una API; el prototipo es solo cliente | Escenario listo, pendiente de ejecutar |
+| CP-12 | RBAC y SHA-256 se verifican en CP-01 y CP-07; cifrado y TLS son de diseño | Parcial |

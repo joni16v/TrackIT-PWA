@@ -1,11 +1,15 @@
 /**
  * TrackIT - Suite de Pruebas Automatizadas (Unitarias e Integración de Componentes)
  * Compatible con Node.js test runner (`node --test tests/trackit.test.mjs`) y adaptable a Jest/Vitest.
- * Cubre CP-01 a CP-10 y los nuevos casos CP-14, CP-15 y CP-16 (reintento, duplicidad y conflictos offline).
+ * Automatiza CP-01, CP-03, CP-04, CP-07, CP-08, CP-09, CP-14, CP-15 y CP-16, y una prueba de integración (INT-01).
+ * Los demás casos (CP-02, 05, 06, 10, 11, 12 y 13) dependen de la interfaz, de PostgreSQL o de un backend; ver README.md.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import Core from '../js/core.js';
+import { readFileSync } from 'node:fs';
+
+const leer = (ruta) => readFileSync(new URL(ruta, import.meta.url), 'utf8');
 
 test('CP-01: Control de acceso por roles RBAC (RF-01)', () => {
   assert.equal(Core.hasPermission('Administrador', 'auditoria'), true);
@@ -114,4 +118,45 @@ test('CP-16: Resolución de conflictos por versión optimista preserva evidencia
   assert.equal(res.new_version, 3);
   assert.equal(state.tickets[0].evidencias.length, 2);
   assert.match(state.tickets[0].diagnostico, /Fusión offline/);
+});
+
+test('CP-04: Ticket creado sin conexión queda en cola y se sincroniza al reconectar (RF-04)', () => {
+  const state = { tickets: [], processed_client_uuids: [] };
+  const item = { client_uuid: Core.generateUUID(), operation: 'CREATE_TICKET', retry_count: 0, payload: { id_ticket: 'TCK-OFF-1', prioridad: 'Media', estado: 'Asignado' } };
+
+  const sinRed = Core.processSyncQueueItem(item, state, { simulateNetworkError: true });
+  assert.equal(sinRed.status, 'RETRY_SCHEDULED');
+  assert.equal(state.tickets.length, 0);
+
+  const conRed = Core.processSyncQueueItem(item, state);
+  assert.equal(conRed.status, 'SYNCED');
+  assert.equal(state.tickets.length, 1);
+  assert.equal(state.tickets[0].sincronizado, true);
+});
+
+test('CP-09: KPIs ejecutivos (MTTR, % de SLA y backlog) con los datos de ejemplo (RF-09)', async () => {
+  globalThis.self = globalThis;
+  await import('../js/db.js');
+  const seed = globalThis.TrackITDB.getInitialSeed();
+  assert.equal(seed.sucursales.length, 4);
+  assert.equal(seed.activos.length, 6);
+  assert.equal(seed.tickets.length, 6);
+  assert.equal(seed.mantenimientos.length, 3);
+
+  const k = Core.computeKPIs(seed.tickets, seed.sucursales);
+  assert.equal(k.total, 6);
+  assert.equal(k.abiertos, 2);
+  assert.equal(k.cerrados, 4);
+  assert.equal(k.sla_cumplimiento_pct, 100);
+  assert.ok(Math.abs(k.mttr_horas - 3.72) < 0.02);
+  assert.deepEqual(k.backlog_por_zona, { Norte: 1, Poniente: 1 });
+});
+
+test('INT-01: Los 55 identificadores que usa app.js existen en index.html (integración DOM-controlador)', () => {
+  const html = leer('../index.html');
+  const app = leer('../js/app.js');
+  const usados = new Set([...app.matchAll(/getElementById\('([^']+)'\)/g)].map((m) => m[1]));
+  const faltantes = [...usados].filter((id) => !html.includes('id="' + id + '"'));
+  assert.deepEqual(faltantes, []);
+  assert.equal(usados.size, 55);
 });
